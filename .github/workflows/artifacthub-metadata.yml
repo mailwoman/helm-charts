@@ -1,0 +1,61 @@
+name: Publish Artifact Hub OCI Metadata
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "artifacthub-repo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: artifacthub-metadata
+  cancel-in-progress: false
+
+jobs:
+  publish-metadata:
+    name: Push artifacthub-repo.yml to GHCR (:artifacthub.io)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check whether repositoryID is configured
+        id: check
+        run: |
+          if grep -Eq '^[[:space:]]*repositoryID:[[:space:]]*"?[0-9a-fA-F-]{36}"?[[:space:]]*$' artifacthub-repo.yml; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "artifacthub-repo.yml does not define a UUID repositoryID yet; skipping ORAS push."
+          fi
+
+      - name: Install ORAS
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          ORAS_VERSION="1.5.0"
+          ORAS_SHA256="a3f9600ede822fa0eacc1160cb27243c1253f62cf2ddada7bebe203c551e6bb6"
+          curl -fsSL "https://github.com/oras-project/oras/releases/download/v${ORAS_VERSION}/oras_${ORAS_VERSION}_linux_amd64.tar.gz" -o oras.tar.gz
+          echo "${ORAS_SHA256}  oras.tar.gz" | sha256sum -c -
+          tar -xzf oras.tar.gz -C /usr/local/bin oras
+          rm -f oras.tar.gz
+          oras version
+
+      - name: Log in to GHCR
+        if: steps.check.outputs.ready == 'true'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | oras login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin
+
+      - name: Push artifacthub-repo.yml OCI metadata artifact
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          oras push ghcr.io/mailwoman/charts/mailwoman:artifacthub.io \
+            --config /dev/null:application/vnd.cncf.artifacthub.config.v1+yaml \
+            artifacthub-repo.yml:application/vnd.cncf.artifacthub.repository-metadata.layer.v1.yaml

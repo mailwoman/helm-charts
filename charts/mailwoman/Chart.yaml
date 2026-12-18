@@ -6,6 +6,7 @@ version: 0.1.0
 appVersion: "13.0.0"
 kubeVersion: ">=1.26.0-0"
 home: https://mailwoman.post
+icon: https://mailwoman.post/img/mailwoman-seal-magenta.svg
 sources:
   - https://github.com/sister-software/mailwoman
   - https://github.com/mailwoman/helm-charts

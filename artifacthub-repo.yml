@@ -1,13 +1,15 @@
-# Artifact Hub repository metadata file.
+# Artifact Hub repository metadata file for OCI Helm charts.
 #
 # Verified publisher setup (operator steps):
 #   1. Sign in to https://artifacthub.io and add a Helm Charts OCI repository:
 #      oci://ghcr.io/mailwoman/charts/mailwoman
 #   2. Copy the assigned Repository ID from the Artifact Hub Control Panel.
-#   3. Uncomment `repositoryID` below, commit the change to `main`, and trigger
-#      a repository re-sync in Artifact Hub to obtain the Verified Publisher badge.
+#   3. Uncomment `repositoryID` below and commit to `main`. The
+#      `artifacthub-metadata.yml` workflow pushes this file via ORAS to
+#      ghcr.io/mailwoman/charts/mailwoman:artifacthub.io so Artifact Hub grants
+#      the Verified Publisher badge on its next sync.
 #
-# Documentation: https://artifacthub.io/docs/topics/repositories/#verified-publisher
+# Documentation: https://artifacthub.io/docs/topics/repositories/helm-charts/#oci-support
 #
 # repositoryID: "<paste-artifacthub-repository-uuid-here>"
 owners:
