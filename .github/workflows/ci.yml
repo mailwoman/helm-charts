@@ -102,6 +102,7 @@ jobs:
       - name: Collect diagnostics on failure
         if: failure()
         run: |
-          kubectl get all,networkpolicy,pvc,events -n mailwoman-ci --sort-by='.lastTimestamp' || true
+          kubectl get all,networkpolicy,pvc -n mailwoman-ci || true
+          kubectl get events -n mailwoman-ci --sort-by='.lastTimestamp' || true
           kubectl describe pods -n mailwoman-ci || true
           kubectl logs -n mailwoman-ci -l app.kubernetes.io/name=mailwoman --all-containers=true --tail=200 || true

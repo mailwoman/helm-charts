@@ -9,7 +9,7 @@ metadata:
     {{- include "mailwoman.labels" . | nindent 4 }}
   annotations:
     "helm.sh/hook": test
-    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+    "helm.sh/hook-delete-policy": before-hook-creation
 spec:
   {{- with .Values.imagePullSecrets }}
   imagePullSecrets:
