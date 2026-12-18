@@ -1,0 +1,24 @@
+{{- if .Values.podDisruptionBudget.enabled -}}
+{{- $hasMin := not (kindIs "invalid" .Values.podDisruptionBudget.minAvailable) -}}
+{{- $hasMax := not (kindIs "invalid" .Values.podDisruptionBudget.maxUnavailable) -}}
+{{- if and $hasMin $hasMax -}}
+{{- fail "podDisruptionBudget.minAvailable and podDisruptionBudget.maxUnavailable are mutually exclusive; set one to null" -}}
+{{- end -}}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "mailwoman.fullname" . }}
+  labels:
+    {{- include "mailwoman.labels" . | nindent 4 }}
+spec:
+  {{- if $hasMin }}
+  minAvailable: {{ .Values.podDisruptionBudget.minAvailable }}
+  {{- else if $hasMax }}
+  maxUnavailable: {{ .Values.podDisruptionBudget.maxUnavailable }}
+  {{- else }}
+  minAvailable: 1
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "mailwoman.selectorLabels" . | nindent 6 }}
+{{- end }}

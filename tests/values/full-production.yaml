@@ -1,0 +1,36 @@
+# Full production features enabled (Ingress, HPA, PDB, NetworkPolicy, License Secret).
+license:
+  existingSecret: mailwoman-license
+  secretKey: license-key
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: geocode.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: geocode-tls
+      hosts:
+        - geocode.example.com
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 8
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+networkPolicy:
+  enabled: true
+env:
+  MAILWOMAN_BATCH_MAX: 500
+  MAILWOMAN_SOURCE_ORDER: registers-first
+  MW_LOCALE: en-US
+extraEnv:
+  - name: NO_COLOR
+    value: "1"

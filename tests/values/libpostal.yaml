@@ -1,0 +1,2 @@
+# libpostal-compatible drop-in server mode (port 8081, weights-only, no /data).
+mode: libpostal

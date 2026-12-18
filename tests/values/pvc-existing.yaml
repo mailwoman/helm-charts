@@ -1,0 +1,8 @@
+# Existing pre-populated PVC mounted read-only across multiple replicas.
+replicaCount: 3
+data:
+  enabled: true
+  existingClaim: mailwoman-gazetteer-ro
+  readOnly: true
+env:
+  MAILWOMAN_CANDIDATE_DB: /data/wof/candidate.db

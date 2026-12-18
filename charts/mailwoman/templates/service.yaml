@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "mailwoman.fullname" . }}
+  labels:
+    {{- include "mailwoman.labels" . | nindent 4 }}
+  {{- with .Values.service.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ include "mailwoman.servicePort" . | int }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "mailwoman.selectorLabels" . | nindent 4 }}

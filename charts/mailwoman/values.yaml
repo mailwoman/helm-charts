@@ -1,0 +1,247 @@
+# Default values for mailwoman.
+#
+# Defaults are hardened (non-root, readOnlyRootFilesystem, seccomp RuntimeDefault) and boot
+# parse-only with zero external network egress or gazetteer download, so automated cloud
+# marketplace certification runners (GCP mpdev, Azure CNAB, AWS EKS) pass /health and /parse
+# immediately. Enable `data.enabled: true` and mount a pre-populated gazetteer PVC to enable
+# /geocode, /batch, and /reverse.
+
+# -- Number of pod replicas (ignored when autoscaling.enabled is true).
+replicaCount: 1
+
+# -- Server mode to run inside the container.
+# Supported values:
+#   - "unified"   : Mailwoman HTTP + OGC API on port 9895 (default; parse-only without /data)
+#   - "nominatim" : Nominatim-compatible /search /reverse /lookup /status on port 8080 (requires /data)
+#   - "photon"    : Photon-compatible /api /reverse on port 2322 (requires /data)
+#   - "libpostal" : libpostal-compatible /parse /expand on port 8081 (weights-only, no /data required)
+mode: unified
+
+image:
+  # -- Container image repository.
+  repository: ghcr.io/sister-software/mailwoman
+  # -- Image pull policy.
+  pullPolicy: IfNotPresent
+  # -- Image tag override. Defaults to Chart.appVersion when empty.
+  # Image variants:
+  #   - slim (default):       "<version>"            (Debian slim, UID 1000 / user `node`)
+  #   - distroless (optional): "<version>-distroless" (UID 65532 / user `nonroot`; set
+  #                                                    podSecurityContext.runAsUser, runAsGroup,
+  #                                                    and fsGroup to 65532 when using distroless)
+  tag: ""
+  # -- Optional immutable SHA-256 digest pin (e.g. "sha256:..."). When set, overrides tag.
+  digest: ""
+
+# -- Optional list of imagePullSecrets for private registry mirrors.
+imagePullSecrets: []
+
+# -- Override the chart name.
+nameOverride: ""
+# -- Override the full release resource name.
+fullnameOverride: ""
+
+# -- Optional override for the container command (defaults to the active `mode` command).
+command: []
+# -- Optional override for the container arguments.
+args: []
+
+serviceAccount:
+  # -- Create a dedicated ServiceAccount for Mailwoman pods.
+  create: true
+  # -- Do not mount the Kubernetes API token into the pod (Mailwoman does not call the API server).
+  automount: false
+  # -- Annotations to add to the ServiceAccount.
+  annotations: {}
+  # -- Explicit ServiceAccount name. Defaults to the generated fullname when create is true.
+  name: ""
+
+# -- Extra annotations added to Mailwoman pods.
+podAnnotations: {}
+# -- Extra labels added to Mailwoman pods.
+podLabels: {}
+
+# -- Hardened Pod Security Standards (`restricted`) pod security context.
+# When deploying the `-distroless` image variant, set runAsUser, runAsGroup, and fsGroup to 65532.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+
+# -- Hardened container security context.
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+# -- Writable ephemeral /tmp volume required when readOnlyRootFilesystem is true.
+tmpVolume:
+  sizeLimit: 256Mi
+
+# -- Gazetteer and resolver data volume configuration.
+# Disabled by default so the container boots parse-only with zero 5 GB download or internet egress.
+# Mount a pre-populated gazetteer PVC read-only to enable /geocode, /batch, and /reverse.
+data:
+  # -- Mount a PersistentVolumeClaim at data.mountPath.
+  enabled: false
+  # -- Name of an existing PVC holding Mailwoman gazetteer files (e.g. wof/candidate.db).
+  # When empty and data.enabled is true, the chart creates a new PVC.
+  existingClaim: ""
+  # -- Mount the gazetteer volume read-only inside the container.
+  readOnly: true
+  # -- Container mount path exposed via MAILWOMAN_DATA_ROOT.
+  mountPath: /data
+  # -- StorageClassName for chart-created PVCs (ignored when existingClaim is set).
+  storageClassName: ""
+  # -- AccessModes for chart-created PVCs. Use ["ReadOnlyMany"] on shared filesystems (EFS/NFS/CephFS)
+  # when running multiple replicas against a pre-populated volume.
+  accessModes:
+    - ReadWriteOnce
+  # -- Requested capacity for chart-created PVCs.
+  size: 10Gi
+  # -- Extra annotations for chart-created PVCs.
+  annotations: {}
+
+# -- Commercial license key injection via Kubernetes Secret ONLY.
+# Plaintext license keys are rejected by values.schema.json.
+license:
+  # -- Existing Kubernetes Secret containing the commercial license key.
+  existingSecret: ""
+  # -- Key inside existingSecret injected into the container as MAILWOMAN_LICENSE_KEY.
+  secretKey: MAILWOMAN_LICENSE_KEY
+
+# -- First-class Mailwoman runtime environment variables (omitted when empty).
+env:
+  # -- Explicit path to candidate.db inside the container (e.g. "/data/wof/candidate.db").
+  MAILWOMAN_CANDIDATE_DB: ""
+  # -- Standing data-license policy ("standard", "strict", or comma-separated exclusions such as "no-share-alike").
+  MAILWOMAN_DATA_POLICY: ""
+  # -- Maximum rows accepted by POST /batch and POST /parse/batch (server default: 1000).
+  MAILWOMAN_BATCH_MAX: ""
+  # -- Default retrieval source order ("registers-first", "osm-first", or "osm-first-strict").
+  MAILWOMAN_SOURCE_ORDER: ""
+  # -- Default BCP-47 locale override when a request omits a locale (e.g. "en-US").
+  MW_LOCALE: ""
+
+# -- Additional Kubernetes EnvVar entries appended to the container.
+extraEnv: []
+# -- Additional Kubernetes EnvFromSource entries (configMapRef / secretRef).
+extraEnvFrom: []
+
+service:
+  # -- Kubernetes Service type.
+  type: ClusterIP
+  # -- Service port. When null, matches the active mode's container port (9895/8080/2322/8081).
+  port: null
+  # -- Extra annotations added to the Service.
+  annotations: {}
+
+ingress:
+  # -- Create an Ingress resource.
+  enabled: false
+  # -- IngressClass name.
+  className: ""
+  # -- Extra annotations added to the Ingress.
+  annotations: {}
+  hosts:
+    - host: mailwoman.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# -- Container CPU and memory requests and limits.
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "2"
+    memory: 2Gi
+
+# -- Startup probe allowing ONNX weights initialization before liveness checks begin.
+startupProbe:
+  enabled: true
+  # -- Optional HTTP path override. Defaults to the active mode's probe path.
+  path: ""
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  timeoutSeconds: 5
+  failureThreshold: 24
+  successThreshold: 1
+
+livenessProbe:
+  enabled: true
+  # -- Optional HTTP path override. Defaults to the active mode's probe path.
+  path: ""
+  initialDelaySeconds: 10
+  periodSeconds: 15
+  timeoutSeconds: 5
+  failureThreshold: 3
+  successThreshold: 1
+
+readinessProbe:
+  enabled: true
+  # -- Optional HTTP path override. Defaults to the active mode's probe path.
+  path: ""
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+  successThreshold: 1
+
+autoscaling:
+  # -- Enable HorizontalPodAutoscaler.
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 75
+  targetMemoryUtilizationPercentage: null
+
+podDisruptionBudget:
+  # -- Enable PodDisruptionBudget. Defaults to minAvailable: 1 when both fields below are null.
+  enabled: false
+  # -- Minimum available pods during voluntary disruptions (mutually exclusive with maxUnavailable).
+  minAvailable: null
+  # -- Maximum unavailable pods during voluntary disruptions (mutually exclusive with minAvailable).
+  maxUnavailable: null
+
+networkPolicy:
+  # -- Create a NetworkPolicy restricting pod ingress.
+  enabled: false
+  # -- Sovereign zero-egress toggle: creates a NetworkPolicy with `policyTypes: [Ingress, Egress]`
+  # and `egress: []`, blocking all outbound network traffic from Mailwoman pods.
+  # Setting this to true enables the NetworkPolicy even if `networkPolicy.enabled` is false.
+  airGapDenyAllEgress: false
+  # -- Optional list of NetworkPolicyPeer entries allowed to connect to the Mailwoman port.
+  # When empty, all cluster ingress to the Mailwoman container port is permitted.
+  ingressFrom: []
+  # -- Optional custom egress rules (ignored when airGapDenyAllEgress is true).
+  extraEgress: []
+
+# -- Pod scheduling constraints.
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+
+# -- Graceful termination period for in-flight HTTP request draining.
+terminationGracePeriodSeconds: 30
+
+# -- Configuration for the `helm test` connection and parse smoke-test pod.
+test:
+  # -- Override the test container image. Defaults to the Mailwoman image so air-gap clusters
+  # need no second container image.
+  image:
+    repository: ""
+    tag: ""
+    digest: ""
+    pullPolicy: IfNotPresent
+  # -- Command executed by the test container. Defaults to `["node"]` using Node 24's built-in fetch.
+  command:
+    - node

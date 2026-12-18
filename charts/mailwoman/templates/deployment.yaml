@@ -1,0 +1,164 @@
+{{- $modeCmd := include "mailwoman.modeCommand" . | trim }}
+{{- $port := include "mailwoman.containerPort" . | int }}
+{{- $defaultProbePath := include "mailwoman.probePath" . }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "mailwoman.fullname" . }}
+  labels:
+    {{- include "mailwoman.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "mailwoman.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "mailwoman.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "mailwoman.serviceAccountName" . }}
+      automountServiceAccountToken: {{ .Values.serviceAccount.automount }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: {{ include "mailwoman.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- if $modeCmd }}
+          command:
+            {{- $modeCmd | nindent 12 }}
+          {{- end }}
+          {{- with .Values.args }}
+          args:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ $port }}
+              protocol: TCP
+          env:
+            - name: HOME
+              value: /tmp
+            - name: MAILWOMAN_DATA_ROOT
+              value: {{ .Values.data.mountPath | quote }}
+            {{- if .Values.env.MAILWOMAN_CANDIDATE_DB }}
+            - name: MAILWOMAN_CANDIDATE_DB
+              value: {{ .Values.env.MAILWOMAN_CANDIDATE_DB | quote }}
+            {{- end }}
+            {{- if .Values.env.MAILWOMAN_DATA_POLICY }}
+            - name: MAILWOMAN_DATA_POLICY
+              value: {{ .Values.env.MAILWOMAN_DATA_POLICY | quote }}
+            {{- end }}
+            {{- if and (not (kindIs "invalid" .Values.env.MAILWOMAN_BATCH_MAX)) (ne (toString .Values.env.MAILWOMAN_BATCH_MAX) "") }}
+            - name: MAILWOMAN_BATCH_MAX
+              value: {{ .Values.env.MAILWOMAN_BATCH_MAX | quote }}
+            {{- end }}
+            {{- if .Values.env.MAILWOMAN_SOURCE_ORDER }}
+            - name: MAILWOMAN_SOURCE_ORDER
+              value: {{ .Values.env.MAILWOMAN_SOURCE_ORDER | quote }}
+            {{- end }}
+            {{- if .Values.env.MW_LOCALE }}
+            - name: MW_LOCALE
+              value: {{ .Values.env.MW_LOCALE | quote }}
+            {{- end }}
+            {{- if .Values.license.existingSecret }}
+            - name: MAILWOMAN_LICENSE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.license.existingSecret | quote }}
+                  key: {{ .Values.license.secretKey | quote }}
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- with .Values.extraEnvFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- if .Values.startupProbe.enabled }}
+          startupProbe:
+            httpGet:
+              path: {{ default $defaultProbePath .Values.startupProbe.path | quote }}
+              port: http
+            initialDelaySeconds: {{ .Values.startupProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.startupProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.startupProbe.timeoutSeconds }}
+            failureThreshold: {{ .Values.startupProbe.failureThreshold }}
+            successThreshold: {{ .Values.startupProbe.successThreshold }}
+          {{- end }}
+          {{- if .Values.livenessProbe.enabled }}
+          livenessProbe:
+            httpGet:
+              path: {{ default $defaultProbePath .Values.livenessProbe.path | quote }}
+              port: http
+            initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.livenessProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.livenessProbe.timeoutSeconds }}
+            failureThreshold: {{ .Values.livenessProbe.failureThreshold }}
+            successThreshold: {{ .Values.livenessProbe.successThreshold }}
+          {{- end }}
+          {{- if .Values.readinessProbe.enabled }}
+          readinessProbe:
+            httpGet:
+              path: {{ default $defaultProbePath .Values.readinessProbe.path | quote }}
+              port: http
+            initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.readinessProbe.timeoutSeconds }}
+            failureThreshold: {{ .Values.readinessProbe.failureThreshold }}
+            successThreshold: {{ .Values.readinessProbe.successThreshold }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            {{- if .Values.data.enabled }}
+            - name: data
+              mountPath: {{ .Values.data.mountPath | quote }}
+              readOnly: {{ .Values.data.readOnly }}
+            {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir:
+            {{- if .Values.tmpVolume.sizeLimit }}
+            sizeLimit: {{ .Values.tmpVolume.sizeLimit }}
+            {{- end }}
+        {{- if .Values.data.enabled }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "mailwoman.dataClaimName" . }}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

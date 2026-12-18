@@ -1,0 +1,21 @@
+{{- if and .Values.data.enabled (not .Values.data.existingClaim) -}}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "mailwoman.dataClaimName" . }}
+  labels:
+    {{- include "mailwoman.labels" . | nindent 4 }}
+  {{- with .Values.data.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  accessModes:
+    {{- toYaml .Values.data.accessModes | nindent 4 }}
+  {{- if .Values.data.storageClassName }}
+  storageClassName: {{ .Values.data.storageClassName | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.data.size | quote }}
+{{- end }}

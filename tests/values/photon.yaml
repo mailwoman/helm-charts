@@ -1,0 +1,8 @@
+# Photon-compatible drop-in server mode (port 2322, probe /api?q=berlin).
+mode: photon
+data:
+  enabled: true
+  existingClaim: mailwoman-gazetteer-ro
+  readOnly: true
+env:
+  MAILWOMAN_CANDIDATE_DB: /data/wof/candidate.db

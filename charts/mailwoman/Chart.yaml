@@ -1,0 +1,43 @@
+apiVersion: v2
+name: mailwoman
+description: Official Helm chart for Mailwoman — calibrated postal-address parser, geocoder, and drop-in Nominatim, Photon, and libpostal server.
+type: application
+version: 0.1.0
+appVersion: "13.0.0"
+kubeVersion: ">=1.26.0-0"
+home: https://mailwoman.post
+sources:
+  - https://github.com/sister-software/mailwoman
+  - https://github.com/mailwoman/helm-charts
+keywords:
+  - mailwoman
+  - geocoding
+  - geocoder
+  - address-parsing
+  - postal-address
+  - nominatim
+  - photon
+  - libpostal
+  - ogc-api
+maintainers:
+  - name: Sister Software
+    email: hello@sister.software
+    url: https://mailwoman.post
+annotations:
+  artifacthub.io/license: AGPL-3.0-only
+  artifacthub.io/operator: "false"
+  artifacthub.io/prerelease: "false"
+  artifacthub.io/containsSecurityUpdates: "false"
+  artifacthub.io/images: |
+    - name: mailwoman
+      image: ghcr.io/sister-software/mailwoman:13.0.0
+  artifacthub.io/links: |
+    - name: Documentation
+      url: https://mailwoman.post/docs
+    - name: Source
+      url: https://github.com/sister-software/mailwoman
+    - name: Chart Repository
+      url: https://github.com/mailwoman/helm-charts
+  artifacthub.io/changes: |
+    - kind: added
+      description: Initial Helm chart with parse-only cloud-marketplace defaults, hardened Pod Security Standards (restricted) defaults, read-only gazetteer PVC support, drop-in server modes (unified, nominatim, photon, libpostal), Secret-only commercial license injection, and sovereign zero-egress NetworkPolicy toggle.

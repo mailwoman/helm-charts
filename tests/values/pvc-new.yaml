@@ -1,0 +1,9 @@
+# Chart-managed PVC mounted read-only at /data with candidate gazetteer.
+data:
+  enabled: true
+  readOnly: true
+  size: 16Gi
+  storageClassName: standard
+env:
+  MAILWOMAN_CANDIDATE_DB: /data/wof/candidate.db
+  MAILWOMAN_DATA_POLICY: no-share-alike

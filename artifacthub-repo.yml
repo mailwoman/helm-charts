@@ -1,0 +1,15 @@
+# Artifact Hub repository metadata file.
+#
+# Verified publisher setup (operator steps):
+#   1. Sign in to https://artifacthub.io and add a Helm Charts OCI repository:
+#      oci://ghcr.io/mailwoman/charts/mailwoman
+#   2. Copy the assigned Repository ID from the Artifact Hub Control Panel.
+#   3. Uncomment `repositoryID` below, commit the change to `main`, and trigger
+#      a repository re-sync in Artifact Hub to obtain the Verified Publisher badge.
+#
+# Documentation: https://artifacthub.io/docs/topics/repositories/#verified-publisher
+#
+# repositoryID: "<paste-artifacthub-repository-uuid-here>"
+owners:
+  - name: Sister Software
+    email: hello@sister.software

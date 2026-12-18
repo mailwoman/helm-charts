@@ -1,0 +1,96 @@
+{{- $fullName := include "mailwoman.fullname" . -}}
+{{- $svcPort := include "mailwoman.servicePort" . -}}
+{{- $mode := .Values.mode -}}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ $fullName }}-test-connection"
+  labels:
+    {{- include "mailwoman.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  {{- with .Values.imagePullSecrets }}
+  imagePullSecrets:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  securityContext:
+    {{- toYaml .Values.podSecurityContext | nindent 4 }}
+  containers:
+    - name: smoke-test
+      image: {{ include "mailwoman.testImage" . | quote }}
+      imagePullPolicy: {{ .Values.test.image.pullPolicy }}
+      securityContext:
+        {{- toYaml .Values.securityContext | nindent 8 }}
+      env:
+        - name: HOME
+          value: /tmp
+        - name: BASE_URL
+          value: "http://{{ $fullName }}:{{ $svcPort }}"
+        - name: MAILWOMAN_MODE
+          value: {{ $mode | quote }}
+      command:
+        {{- toYaml .Values.test.command | nindent 8 }}
+      args:
+        - -e
+        - |
+          const base = process.env.BASE_URL;
+          const mode = process.env.MAILWOMAN_MODE;
+
+          async function check(label, url, init) {
+            const res = await fetch(url, init);
+            const text = await res.text();
+            if (!res.ok) {
+              throw new Error(`${label} failed with HTTP ${res.status}: ${text}`);
+            }
+            return text;
+          }
+
+          (async () => {
+            if (mode === "unified") {
+              const healthRaw = await check("GET /health", `${base}/health`);
+              const health = JSON.parse(healthRaw);
+              if (health.status !== "ok") {
+                throw new Error(`unexpected /health payload: ${healthRaw}`);
+              }
+              console.log("[mailwoman-test] /health ok:", healthRaw);
+
+              const parseRaw = await check("POST /parse", `${base}/parse`, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ address: "350 5th Ave, New York, NY 10118" }),
+              });
+              const parsed = JSON.parse(parseRaw);
+              if (!Array.isArray(parsed.components) || parsed.components.length === 0) {
+                throw new Error(`unexpected /parse payload: ${parseRaw}`);
+              }
+              console.log("[mailwoman-test] /parse ok:", parseRaw);
+            } else if (mode === "nominatim") {
+              const raw = await check("GET /status", `${base}/status`);
+              console.log("[mailwoman-test] /status ok:", raw);
+            } else if (mode === "photon") {
+              const raw = await check("GET /api?q=berlin", `${base}/api?q=berlin`);
+              console.log("[mailwoman-test] /api ok:", raw.slice(0, 200));
+            } else if (mode === "libpostal") {
+              const raw = await check(
+                "GET /parse",
+                `${base}/parse?address=${encodeURIComponent("350 5th Ave, New York, NY 10118")}`
+              );
+              console.log("[mailwoman-test] /parse ok:", raw);
+            } else {
+              throw new Error(`unsupported mode: ${mode}`);
+            }
+          })().catch((err) => {
+            console.error("[mailwoman-test] FAILED:", err);
+            process.exit(1);
+          });
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: tmp
+      emptyDir:
+        sizeLimit: 64Mi

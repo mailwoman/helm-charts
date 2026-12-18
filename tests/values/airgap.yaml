@@ -1,0 +1,23 @@
+# Sovereign zero-egress air-gapped cluster configuration.
+image:
+  repository: registry.internal.example/mailwoman/mailwoman
+  digest: sha256:ee173e114f94ccbf3b2a5e9f5aea600d1774109e9a545c8d9baed89841b10c3e
+imagePullSecrets:
+  - name: internal-registry-creds
+data:
+  enabled: true
+  existingClaim: airgap-gazetteer
+  readOnly: true
+license:
+  existingSecret: mailwoman-commercial-license
+  secretKey: MAILWOMAN_LICENSE_KEY
+networkPolicy:
+  enabled: true
+  airGapDenyAllEgress: true
+  ingressFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: app-tier
+env:
+  MAILWOMAN_CANDIDATE_DB: /data/wof/candidate.db
+  MAILWOMAN_DATA_POLICY: strict

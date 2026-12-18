@@ -1,0 +1,35 @@
+{{- $fullName := include "mailwoman.fullname" . -}}
+{{- $svcPort := include "mailwoman.servicePort" . -}}
+{{- $probePath := include "mailwoman.probePath" . -}}
+Mailwoman ({{ .Values.mode }} mode) has been deployed.
+
+1. Verify the release with Helm's built-in smoke test:
+   helm test {{ .Release.Name }} --namespace {{ .Release.Namespace }}
+
+2. Forward the service locally to send test requests:
+   kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ $fullName }} {{ $svcPort }}:{{ $svcPort }}
+
+3. Test the endpoint:
+{{- if eq .Values.mode "unified" }}
+   curl -fsS http://127.0.0.1:{{ $svcPort }}/health
+   curl -fsS -X POST http://127.0.0.1:{{ $svcPort }}/parse \
+     -H 'content-type: application/json' \
+     -d '{"address":"350 5th Ave, New York, NY 10118"}'
+{{- else }}
+   curl -fsS "http://127.0.0.1:{{ $svcPort }}{{ $probePath }}"
+{{- end }}
+
+{{- if and (not .Values.data.enabled) (eq .Values.mode "unified") }}
+
+Note: `data.enabled` is false, so Mailwoman booted parse-only with zero external
+network egress. `/geocode`, `/batch`, and `/reverse` return HTTP 503 until a
+pre-populated gazetteer PVC is mounted at {{ .Values.data.mountPath }}.
+{{- else if and (not .Values.data.enabled) (or (eq .Values.mode "nominatim") (eq .Values.mode "photon")) }}
+
+Warning: `mode={{ .Values.mode }}` requires a gazetteer volume, but `data.enabled` is false.
+Enable `data.enabled=true` with a pre-populated PVC holding `wof/candidate.db`.
+{{- end }}
+{{- if .Values.networkPolicy.airGapDenyAllEgress }}
+
+NetworkPolicy: `airGapDenyAllEgress` is enabled. All outbound traffic from Mailwoman pods is blocked.
+{{- end }}
