@@ -41,11 +41,12 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
 {{/*
-Selector labels.
+Selector labels for Mailwoman server pods.
 */}}
 {{- define "mailwoman.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "mailwoman.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/component: server
 {{- end }}
 
 {{/*

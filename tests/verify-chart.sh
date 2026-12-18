@@ -21,6 +21,8 @@ for vf in "$VALUES_DIR"/*.yaml; do
       grep -q 'runAsUser: 1000' <<<"$rendered"
       grep -q 'readOnlyRootFilesystem: true' <<<"$rendered"
       grep -q 'mountPath: /tmp' <<<"$rendered"
+      grep -q 'app.kubernetes.io/component: server' <<<"$rendered"
+      grep -q 'app.kubernetes.io/component: test' <<<"$rendered"
       if grep -q 'kind: PersistentVolumeClaim' <<<"$rendered"; then
         echo "FAIL: default values must not create a PersistentVolumeClaim" >&2
         exit 1
