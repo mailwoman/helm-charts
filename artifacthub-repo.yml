@@ -11,7 +11,7 @@
 #
 # Documentation: https://artifacthub.io/docs/topics/repositories/helm-charts/#oci-support
 #
-# repositoryID: "<paste-artifacthub-repository-uuid-here>"
+repositoryID: "1bea6fd4-50e5-43f9-a50a-5066bdf422fd"
 owners:
   - name: Sister Software
     email: hello@sister.software
