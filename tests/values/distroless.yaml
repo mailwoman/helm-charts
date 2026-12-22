@@ -1,6 +1,6 @@
 # Distroless image variant (UID 65532 / nonroot).
 image:
-  tag: 13.0.0-distroless
+  tag: 13.1.0-distroless
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 65532

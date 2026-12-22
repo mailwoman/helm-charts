@@ -15,7 +15,7 @@ for vf in "$VALUES_DIR"/*.yaml; do
 
   case "$name" in
     default)
-      grep -q 'image: "ghcr.io/sister-software/mailwoman:13.0.0"' <<<"$rendered"
+      grep -q 'image: "ghcr.io/sister-software/mailwoman:13.1.0"' <<<"$rendered"
       grep -q 'containerPort: 9895' <<<"$rendered"
       grep -q 'path: "/health"' <<<"$rendered"
       grep -q 'runAsUser: 1000' <<<"$rendered"
@@ -70,7 +70,7 @@ for vf in "$VALUES_DIR"/*.yaml; do
       grep -q 'node_modules/@mailwoman/libpostal/out/cli/main.js' <<<"$rendered"
       ;;
     distroless)
-      grep -q 'image: "ghcr.io/sister-software/mailwoman:13.0.0-distroless"' <<<"$rendered"
+      grep -q 'image: "ghcr.io/sister-software/mailwoman:13.1.0-distroless"' <<<"$rendered"
       grep -q 'runAsUser: 65532' <<<"$rendered"
       grep -q 'fsGroup: 65532' <<<"$rendered"
       ;;
