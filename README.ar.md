@@ -16,7 +16,7 @@
 
 # مخططات Helm لـ Mailwoman
 
-مستودع مخططات Helm v3 الرسمي لـ [Mailwoman](https://mailwoman.post)، وهو محلّل عناوين بريدية مُعاير ومُرمّز جغرافي وخادم بديل متوافق مع Nominatim وPhoton وlibpostal.
+مستودع مخططات Helm v3 الرسمي لـ [Mailwoman](https://mailwoman.post)، منصة ذكاء العناوين العاملة دون اتصال بالإنترنت للتحليل والترميز الجغرافي ومطابقة السجلات وواجهات API البديلة المتوافقة مع Nominatim وPhoton وlibpostal.
 
 - مصدر المخطط: [`charts/mailwoman/`](./charts/mailwoman/)
 - صورة الحاوية: `ghcr.io/sister-software/mailwoman`

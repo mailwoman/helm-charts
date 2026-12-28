@@ -14,7 +14,7 @@
 
 # Mailwoman Helm Charts
 
-[Mailwoman](https://mailwoman.post) の公式 Helm v3 チャートリポジトリです。Mailwoman はキャリブレーション済みの郵便住所パーサー、ジオコーダー、および Nominatim・Photon・libpostal 互換ドロップインサーバーを提供します。
+住所のパース、ジオコーディング、レコード照合、および Nominatim・Photon・libpostal 互換ドロップイン API を提供するオフライン住所インテリジェンス基盤 [Mailwoman](https://mailwoman.post) の公式 Helm v3 チャートリポジトリです。
 
 - チャートソース: [`charts/mailwoman/`](./charts/mailwoman/)
 - コンテナーイメージ: `ghcr.io/sister-software/mailwoman`

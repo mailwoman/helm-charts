@@ -14,7 +14,7 @@
 
 # Helm Charts do Mailwoman
 
-Repositório oficial de charts Helm v3 para o [Mailwoman](https://mailwoman.post), um analisador calibrado de endereços postais, geocodificador e servidor drop-in compatível com Nominatim, Photon e libpostal.
+Repositório oficial de charts Helm v3 para o [Mailwoman](https://mailwoman.post), a plataforma offline de inteligência de endereços para análise, geocodificação, correspondência de registros e APIs drop-in compatíveis com Nominatim, Photon e libpostal.
 
 - Código-fonte do chart: [`charts/mailwoman/`](./charts/mailwoman/)
 - Imagem de contêiner: `ghcr.io/sister-software/mailwoman`

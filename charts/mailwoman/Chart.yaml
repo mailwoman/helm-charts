@@ -1,6 +1,6 @@
 apiVersion: v2
 name: mailwoman
-description: Official Helm chart for Mailwoman — calibrated postal-address parser, geocoder, and drop-in Nominatim, Photon, and libpostal server.
+description: Official Helm chart for Mailwoman — the offline address intelligence platform for parsing, geocoding, and record matching.
 type: application
 version: 0.3.1
 appVersion: "14.0.1"

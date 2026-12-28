@@ -14,7 +14,7 @@
 
 # Mailwoman Helm Charts
 
-[Mailwoman](https://mailwoman.post) 的官方 Helm v3 Chart 仓库。Mailwoman 是一款经过校准的邮政地址解析器、地理编码器，并可作为 Nominatim、Photon 和 libpostal 的即插即用兼容服务器运行。
+[Mailwoman](https://mailwoman.post) 的官方 Helm v3 Chart 仓库——面向地址解析、地理编码、记录匹配，以及 Nominatim、Photon 和 libpostal 即插即用 API 的离线地址智能平台。
 
 - Chart 源码：[`charts/mailwoman/`](./charts/mailwoman/)
 - 容器镜像：`ghcr.io/sister-software/mailwoman`

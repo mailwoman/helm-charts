@@ -14,7 +14,7 @@
 
 # Mailwoman Helm 차트
 
-보정된 우편 주소 파서이자 지오코더이며 Nominatim, Photon 및 libpostal 호환 드롭인 서버인 [Mailwoman](https://mailwoman.post)의 공식 Helm v3 차트 저장소입니다.
+주소 파싱, 지오코딩, 레코드 매칭 및 Nominatim, Photon, libpostal 호환 드롭인 API를 제공하는 오프라인 주소 인텔리전스 플랫폼 [Mailwoman](https://mailwoman.post)의 공식 Helm v3 차트 저장소입니다.
 
 - 차트 소스: [`charts/mailwoman/`](./charts/mailwoman/)
 - 컨테이너 이미지: `ghcr.io/sister-software/mailwoman`
