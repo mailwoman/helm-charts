@@ -23,6 +23,7 @@ spec:
     {{- toYaml . | nindent 4 }}
   {{- end }}
   automountServiceAccountToken: false
+  enableServiceLinks: false
   restartPolicy: Never
   securityContext:
     {{- toYaml .Values.podSecurityContext | nindent 4 }}

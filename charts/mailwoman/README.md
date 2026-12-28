@@ -12,7 +12,7 @@ Official Helm v3 chart for [Mailwoman](https://mailwoman.post), a calibrated pos
 
 ```bash
 helm install mailwoman oci://ghcr.io/mailwoman/charts/mailwoman \
-  --version 0.3.0 \
+  --version 0.3.1 \
   --namespace mailwoman \
   --create-namespace \
   --wait
@@ -47,7 +47,7 @@ env:
 
 ```bash
 helm upgrade --install mailwoman oci://ghcr.io/mailwoman/charts/mailwoman \
-  --version 0.3.0 \
+  --version 0.3.1 \
   --namespace mailwoman \
   --create-namespace \
   -f values-geocoding.yaml \
@@ -117,7 +117,7 @@ Tagged chart releases are signed keyless with Sigstore Cosign via GitHub Actions
 cosign verify \
   --certificate-identity-regexp='^https://github\.com/mailwoman/helm-charts/\.github/workflows/release\.yml@refs/tags/mailwoman-chart-.*$' \
   --certificate-oidc-issuer='https://token.actions.githubusercontent.com' \
-  ghcr.io/mailwoman/charts/mailwoman:0.3.0
+  ghcr.io/mailwoman/charts/mailwoman:0.3.1
 ```
 
 ## License

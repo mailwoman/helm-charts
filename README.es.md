@@ -27,7 +27,7 @@ Instala el chart desde GitHub Container Registry (OCI):
 
 ```bash
 helm install mailwoman oci://ghcr.io/mailwoman/charts/mailwoman \
-  --version 0.3.0 \
+  --version 0.3.1 \
   --namespace mailwoman \
   --create-namespace \
   --wait
@@ -68,7 +68,7 @@ env:
 
 ```bash
 helm upgrade --install mailwoman oci://ghcr.io/mailwoman/charts/mailwoman \
-  --version 0.3.0 \
+  --version 0.3.1 \
   --namespace mailwoman \
   --create-namespace \
   -f values-geocoding.yaml \
@@ -145,7 +145,7 @@ Ejemplo de instalación del servidor compatible con Nominatim:
 
 ```bash
 helm install mailwoman-nominatim oci://ghcr.io/mailwoman/charts/mailwoman \
-  --version 0.3.0 \
+  --version 0.3.1 \
   --set mode=nominatim \
   --set data.enabled=true \
   --set data.existingClaim=mailwoman-gazetteer-ro \
@@ -156,7 +156,7 @@ Ejemplo de instalación del servidor compatible con libpostal (solo pesos):
 
 ```bash
 helm install mailwoman-libpostal oci://ghcr.io/mailwoman/charts/mailwoman \
-  --version 0.3.0 \
+  --version 0.3.1 \
   --set mode=libpostal
 ```
 
