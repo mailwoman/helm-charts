@@ -194,6 +194,6 @@ cosign verify \
 
 ## ライセンス
 
-このチャートリポジトリは GNU Affero General Public License v3.0（[`LICENSE`](./LICENSE)）の下でライセンスされています。
+このチャートリポジトリは Apache License 2.0（[`LICENSE`](./LICENSE)）の下でライセンスされています。
 
 Mailwoman 本体は、オープンソース利用向けの `AGPL-3.0-only`、またはプロプライエタリおよびクローズドソース展開向けの Sister Software（`hello@sister.software`）との個別商用ライセンス契約によるデュアルライセンスで提供されます。

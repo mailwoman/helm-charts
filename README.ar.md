@@ -196,7 +196,7 @@ cosign verify \
 
 ## الترخيص
 
-يخضع مستودع المخططات هذا لترخيص GNU Affero General Public License v3.0 ([`LICENSE`](./LICENSE)).
+يخضع مستودع المخططات هذا لترخيص Apache License 2.0 ([`LICENSE`](./LICENSE)).
 
 أما Mailwoman نفسه فمرخّص بترخيص مزدوج بموجب `AGPL-3.0-only` للاستخدام مفتوح المصدر أو بموجب اتفاقية ترخيص تجاري منفصلة مع Sister Software (`hello@sister.software`) لعمليات النشر المملوكة ومغلقة المصدر.
 

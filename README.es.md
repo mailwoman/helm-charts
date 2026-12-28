@@ -194,6 +194,6 @@ cosign verify \
 
 ## Licencia
 
-Este repositorio de charts está licenciado bajo la GNU Affero General Public License v3.0 ([`LICENSE`](./LICENSE)).
+Este repositorio de charts está licenciado bajo la Apache License, Version 2.0 ([`LICENSE`](./LICENSE)).
 
 Mailwoman en sí tiene licencia dual bajo `AGPL-3.0-only` para uso de código abierto o un acuerdo de licencia comercial independiente con Sister Software (`hello@sister.software`) para despliegues propietarios y de código cerrado.

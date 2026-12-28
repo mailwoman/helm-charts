@@ -117,9 +117,9 @@ Tagged chart releases are signed keyless with Sigstore Cosign via GitHub Actions
 cosign verify \
   --certificate-identity-regexp='^https://github\.com/mailwoman/helm-charts/\.github/workflows/release\.yml@refs/tags/mailwoman-chart-.*$' \
   --certificate-oidc-issuer='https://token.actions.githubusercontent.com' \
-  ghcr.io/mailwoman/charts/mailwoman:0.2.0
+  ghcr.io/mailwoman/charts/mailwoman:0.2.1
 ```
 
 ## License
 
-This Helm chart is licensed under `AGPL-3.0-only`. Mailwoman itself is dual-licensed under `AGPL-3.0-only` for open-source use or a separate commercial license agreement with Sister Software (`hello@sister.software`).
+This Helm chart is licensed under `Apache-2.0`. Mailwoman itself is dual-licensed under `AGPL-3.0-only` for open-source use or a separate commercial license agreement with Sister Software (`hello@sister.software`).

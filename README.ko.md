@@ -194,6 +194,6 @@ cosign verify \
 
 ## 라이선스
 
-이 차트 저장소는 GNU Affero General Public License v3.0([`LICENSE`](./LICENSE))에 따라 라이선스가 부여됩니다.
+이 차트 저장소는 Apache License 2.0([`LICENSE`](./LICENSE))에 따라 라이선스가 부여됩니다.
 
 Mailwoman 자체는 오픈 소스 용도를 위한 `AGPL-3.0-only` 또는 독점 및 비공개 소스 배포를 위한 Sister Software(`hello@sister.software`)와의 별도 상용 라이선스 계약으로 이중 라이선스됩니다.

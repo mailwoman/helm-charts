@@ -194,6 +194,6 @@ cosign verify \
 
 ## 许可证
 
-本 Chart 仓库基于 GNU Affero General Public License v3.0（[`LICENSE`](./LICENSE)）许可发布。
+本 Chart 仓库基于 Apache License 2.0（[`LICENSE`](./LICENSE)）许可发布。
 
 Mailwoman 本身采用双重许可：开源使用适用 `AGPL-3.0-only`，专有和闭源部署则需与 Sister Software（`hello@sister.software`）另行签订商业许可协议。

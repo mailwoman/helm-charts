@@ -194,6 +194,6 @@ cosign verify \
 
 ## 授權
 
-此 Chart 儲存庫採用 GNU Affero General Public License v3.0（[`LICENSE`](./LICENSE)）授權。
+此 Chart 儲存庫採用 Apache License 2.0（[`LICENSE`](./LICENSE)）授權。
 
 Mailwoman 本身採雙重授權：開源使用適用 `AGPL-3.0-only`，專有與閉源部署則需與 Sister Software（`hello@sister.software`）另行簽訂商業授權協議。
