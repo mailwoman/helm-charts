@@ -2,8 +2,8 @@ apiVersion: v2
 name: mailwoman
 description: Official Helm chart for Mailwoman — calibrated postal-address parser, geocoder, and drop-in Nominatim, Photon, and libpostal server.
 type: application
-version: 0.2.1
-appVersion: "13.1.0"
+version: 0.3.0
+appVersion: "14.0.1"
 kubeVersion: ">=1.26.0-0"
 home: https://mailwoman.post
 icon: https://mailwoman.post/img/mailwoman-seal-magenta.svg
@@ -31,9 +31,9 @@ annotations:
   artifacthub.io/containsSecurityUpdates: "false"
   artifacthub.io/images: |
     - name: mailwoman
-      image: ghcr.io/sister-software/mailwoman:13.1.0
+      image: ghcr.io/sister-software/mailwoman:14.0.1
     - name: mailwoman-distroless
-      image: ghcr.io/sister-software/mailwoman:13.1.0-distroless
+      image: ghcr.io/sister-software/mailwoman:14.0.1-distroless
   artifacthub.io/links: |
     - name: Documentation
       url: https://mailwoman.post/docs
@@ -43,6 +43,6 @@ annotations:
       url: https://github.com/mailwoman/helm-charts
   artifacthub.io/changes: |
     - kind: changed
-      description: Reclassify the Helm chart under Apache-2.0 (the Mailwoman container image remains dual-licensed under AGPL-3.0-only OR LicenseRef-Commercial).
+      description: Bump appVersion to 14.0.1 with multi-arch hardened slim and zero-High-CVE Debian 13 distroless images, native PORT and dual-stack HOST binding, OGC API DGGS 21-038r1 conformance, and CycloneDX SBOM/VEX attestations.
     - kind: changed
-      description: Bump appVersion to 13.1.0 with multi-arch hardened slim and zero-High-CVE Debian 13 distroless images, OGC API DGGS 21-038r1 conformance, and CycloneDX SBOM/VEX attestations.
+      description: Reclassify the Helm chart under Apache-2.0 (the Mailwoman container image remains dual-licensed under AGPL-3.0-only OR LicenseRef-Commercial).
